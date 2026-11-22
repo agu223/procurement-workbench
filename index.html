@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>欧洲汽车采购数据工作台</title>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="hd">
+  <div class="hd-in">
+    <div class="logo">采</div>
+    <div>
+      <h1 id="hdTitle">采购与供应商资源工作台<span class="hd-tag" id="hdTag"></span></h1>
+      <p class="sub" id="hdSub">物料分类与科普 · 供应商资源 · 欧盟政策 · 数据总览</p>
+    </div>
+    <div class="hd-sp"></div>
+    <div class="hd-meta" id="hdMeta"></div>
+    <button class="btn" id="btnExport">导出数据</button>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab act" data-tab="overview">数据总览</button>
+    <button class="tab" data-tab="materials">物料分类及科普</button>
+    <button class="tab" data-tab="suppliers">供应商资源清单</button>
+    <button class="tab" data-tab="policies">欧盟政策</button>
+    <button class="tab" data-tab="dashboard">数据看板</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="sec act" id="sec-overview"></section>
+  <section class="sec" id="sec-materials"></section>
+  <section class="sec" id="sec-suppliers"></section>
+  <section class="sec" id="sec-policies"></section>
+  <section class="sec" id="sec-dashboard"></section>
+</main>
+
+<div class="mask" id="mask"></div>
+<button class="backbar" id="backBar" data-act="backmat"></button>
+
+<div class="modal" id="modal"><div class="mo" id="moBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="assets/build.js"></script>
+<script src="data/categories.js"></script>
+<script src="data/suppliers.js"></script>
+<script src="data/suppliers_ext.js"></script>
+<script src="data/policies.js"></script>
+<script src="data/catpool.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
