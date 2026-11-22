@@ -2,7 +2,7 @@
    采购工作台 · 前端逻辑（零依赖，file:// 双击可用）
    两种运行形态：
    · local  本地管理版：可编辑分类/物料/供应商、可批量导入导出（默认）
-   · public 线上只读版：无管理模式、无备注、无编辑入口，由 tools/build_site.js 生成
+   · public 线上只读版：无编辑模式、无备注、无编辑入口，由 tools/build_site.js 生成
    ============================================================ */
 (function () {
   'use strict';
@@ -199,7 +199,7 @@
       '</div><div class="divider"></div><button class="btn ghost" data-act="close">关闭</button>');
   }
 
-  /* ---------------- 批量编辑：编辑包导出 + CSV 上传合并 ---------------- */
+  /* ---------------- 批量导入：编辑包导出 + CSV 上传合并 ---------------- */
   var CRC_T=(function(){ var t=[],c,n,k; for(n=0;n<256;n++){ c=n; for(k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); t[n]=c>>>0; } return t; })();
   function crc32(u8){ var c=0xFFFFFFFF; for(var i=0;i<u8.length;i++) c=CRC_T[(c^u8[i])&0xFF]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
   function zipStore(files){
@@ -272,7 +272,7 @@
       '6. 工厂按「一行一个工厂」填写，同一供应商多行即可；某供应商在 04 表出现时，其工厂清单以 04 表为准。\r\n'+
       '7. 分类表按 1/2/3 层级填写，三级为最小分类，上级编码必须存在。\r\n\r\n'+
       '二、怎么上传\r\n'+
-      '回到工作台 → 管理模式 →「批量编辑」→ 选择修改后的 CSV（可一次多选，也可只传其中一张）。\r\n'+
+      '回到工作台 → 编辑模式 →「批量导入」→ 选择修改后的 CSV（可一次多选，也可只传其中一张）。\r\n'+
       '系统会先显示「新增 / 修改 / 删除」预览，确认后才写入本机，并可一键撤销。\r\n\r\n'+
       '三、注意\r\n'+
       '· 上传只影响当前浏览器；确认无误后用发布脚本生成只读版并推送，线上才会更新。\r\n'+
@@ -324,7 +324,7 @@
   var IMP=null;
   function openBatch(){
     IMP=null;
-    modal('<h3>批量编辑数据</h3>'+
+    modal('<h3>批量导入数据</h3>'+
       '<p class="hint" style="margin-bottom:6px">适合一次性改多条：下载编辑包 → Excel 里增删改 → 上传 CSV 合并。少量修改仍建议用单条编辑。</p>'+
       '<div class="imp-step"><span class="imp-no">1</span><div class="imp-tx"><b>下载编辑包（ZIP）</b>含分类、物料、供应商、工厂四张 CSV，UTF-8 编码，Excel / WPS 双击打开。</div></div>'+
       '<div class="imp-step"><span class="imp-no">2</span><div class="imp-tx"><b>在表格里修改</b>增行、改值、删行；要删除记录请在「删除标记」列填「是」。别改表头与文件名。</div></div>'+
@@ -466,7 +466,7 @@
     });
     saveOV(); IMP=null; closeModal();
     if(!findLeaf(ST.leaf)) ST.leaf=leaves()[0]?leaves()[0].code:'';
-    render(); toast('批量修改已写入本机 · 可在「批量编辑」中撤销');
+    render(); toast('批量修改已写入本机 · 可在「批量导入」中撤销');
   }
 
   /* ---------------- modal ---------------- */
@@ -616,8 +616,8 @@
         '<li><b>数据说明</b>：标「待核验」的条目为公开渠道整理，商务使用前须复核</li>'
         :
         '<li><b>查阅</b>：五个板块任意切换；筛选、搜索即时生效</li>'+
-        '<li><b>单条修改</b>：右上「管理模式」开启后，分类可增删改，物料/供应商可逐条编辑</li>'+
-        '<li><b>批量修改</b>：管理模式 →「批量编辑」→ 下载编辑包 → Excel 改完 → 上传 CSV 合并</li>'+
+        '<li><b>单条修改</b>：右上「编辑模式」开启后，分类可增删改，物料/供应商可逐条编辑</li>'+
+        '<li><b>批量修改</b>：编辑模式 →「批量导入」→ 下载编辑包 → Excel 改完 → 上传 CSV 合并</li>'+
         '<li><b>导出</b>：右上「导出数据」下载 CSV / JSON；改动默认存本机浏览器</li>'+
         '<li><b>发布</b>：改动确认后用发布脚本生成只读版，再推送仓库更新线上</li>')+
       '</ul><p class="hint" style="margin-top:10px">'+esc(META.dataNote||'')+'</p></div></div>';
@@ -900,7 +900,7 @@
     function pbar(l,v,p,tone){ return '<div class="pbar"><div class="pb-h"><span>'+esc(l)+'</span><b>'+esc(v)+'</b></div><div class="pb-t"><i class="'+(tone||'')+'" style="width:'+Math.max(2,Math.min(100,p))+'%"></i></div></div>'; }
   }
 
-  /* ---------------- 管理模式编辑 ---------------- */
+  /* ---------------- 编辑模式编辑 ---------------- */
   function cloneCat(){ OV.cat=JSON.parse(JSON.stringify(getCat())); saveOV(); }
   function walkCat(fn){ (OV.cat||(cloneCat(),OV.cat)).forEach(function(a){ fn(a,null,null); (a.children||[]).forEach(function(b){ fn(b,a,null); (b.children||[]).forEach(function(c){ fn(c,a,b); }); }); }); }
   function findNode(code){ var r=null; walkCat(function(n,a,b){ if(n.code===code) r={n:n,a:a,b:b}; }); return r; }
@@ -968,7 +968,7 @@
     if(ti) ti.innerHTML=esc(TITLE)+'<span class="hd-tag'+(PUBLIC?' pub':'')+'">'+esc(TAG)+'</span>';
     $('hdMeta').textContent=(ORG?ORG+' · ':'')+(META.version||'')+' · 更新 '+(META.updatedAt||'');
     var ba=$('btnAdmin'), bn=$('btnNotes'), bb=$('btnBatch');
-    if(ba){ ba.style.display=CAN_EDIT?'':'none'; ba.className='btn'+(ST.admin?' on':''); ba.textContent=ST.admin?'管理模式 · 开':'管理模式'; }
+    if(ba){ ba.style.display=CAN_EDIT?'':'none'; ba.className='btn'+(ST.admin?' on':''); ba.textContent=ST.admin?'编辑模式 · 开':'编辑模式'; }
     if(bn) bn.style.display=SHOW_NOTES?'':'none';
     if(bb) bb.style.display=(CAN_EDIT&&ST.admin)?'':'none';
     document.querySelectorAll('.tab').forEach(function(t){ t.className='tab'+(t.dataset.tab===ST.tab?' act':''); });
@@ -1112,11 +1112,11 @@
     if(ba) ba.addEventListener('click',function(){
       ST.admin=!ST.admin; render();
       if(ST.admin){
-        toast('管理模式已开启 · 分类可增删改，改动存本机');
+        toast('编辑模式已开启 · 分类可增删改，改动存本机');
         var b=ce('button'); b.className='btn sm'; b.textContent='清除本机修改';
         b.setAttribute('data-act','resetov'); ba.parentNode.insertBefore(b,ba);
         setTimeout(function(){ if(b.parentNode)b.parentNode.removeChild(b); },9000);
-      } else toast('已退出管理模式');
+      } else toast('已退出编辑模式');
     });
   })();
   $('modal').addEventListener('click',function(e){ if(e.target===$('modal'))closeModal(); });

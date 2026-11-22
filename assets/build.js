@@ -1,5 +1,5 @@
 /* 本文件由 tools/build_site.js 生成，请勿手改
-   线上只读版：无管理模式、无批量编辑、无备注 */
+   线上只读版：无编辑入口、无备注、无数据写入能力 */
 window.WB_BUILD = {
   mode: 'public',
   title: '欧洲汽车采购数据工作台',
